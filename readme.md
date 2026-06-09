@@ -13,13 +13,17 @@ Gmail → Classifier → Gemini → Draft
 ## Screenshots
 
 ### Workflow Architecture
-![Workflow](screenshots/workflow.png)
+
+![Workflow](Screenshots/Workflow%20Overview.png)
 
 ### Incoming Customer Email
-![Email Received](screenshots/incoming-email.png)
+
+![Email Received](Screenshots/Email-Recieved.png)
 
 ### AI Generated Draft
-![Draft](screenshots/generated-draft.png)
+
+![Draft](Screenshots/Ai%20Agent%20Generated%20the%20draft.png)
 
 ### Final Email Response
-![Response](screenshots/final-response.png)
+
+![Response](Screenshots/Email-Sent.png)
