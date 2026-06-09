@@ -1,0 +1,274 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b07ce686-f0a1-42e7-bc96-05e4fc52e582",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZHXUah8nQQZduHA",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Order",
+              "description": "when any email come with the text inside include new order it will seperate it"
+            },
+            {
+              "category": "Enquiry",
+              "description": "If any email include words enquiry or customer asking  any type of question,need to seperate it "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "aa2e20df-37ec-4417-9794-cd387e56daae",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        208
+      ],
+      "id": "95bb6dc4-b095-4fc6-b560-79cadeefea6a",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Kbju43zYBnSdcSFM",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional Gmail assistant.\n\nYour task is to generate a reply email based on the incoming email.\n\nIncoming Email:\n{{ $json.snippet }}\n\nRules:\n\n* Return ONLY valid JSON.\n* Do not add markdown.\n* Do not add explanations.\n* Do not add code blocks.\n* Keep the reply concise and professional.\n* Subject should be short and relevant.\n* Email body should be 3-6 sentences maximum.\n* Use proper business email formatting.\n\nOutput format:\n\n{\n\"subject\": \"Email subject here\",\n\"email_body\": \"Email response here\"\n}\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        -32
+      ],
+      "id": "6acbca02-8bdb-4400-846e-f22a3c2f469c",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Kbju43zYBnSdcSFM",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ JSON.parse($json.candidates[0].content.parts[0].text).subject }}",
+        "message": "={{ JSON.parse($json.candidates[0].content.parts[0].text).email_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "074f7fc7-d7c4-4dce-aa51-244ca348cebb",
+      "name": "Create a draft",
+      "webhookId": "28091e58-fe85-487b-86ce-d3317965e345",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZHXUah8nQQZduHA",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional Gmail assistant.\n\nYour task is to generate a reply email based on the incoming email.\n\nIncoming Email: \n{{ $json.snippet }}\nRules:\n\n* Return ONLY valid JSON.\n* Do not add markdown.\n* Do not add explanations.\n* Do not add code blocks.\n* Keep the reply concise and professional.\n* Subject should be short and relevant.\n* Email body should be 3-6 sentences maximum.\n* Use proper business email formatting.\n\nOutput format:\n\n{\n\"subject\": \"Email subject here\",\n\"email_body\": \"Email response here\"\n}\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        144
+      ],
+      "id": "bbc93ecd-a284-42fd-8586-9fc50a1eb5a3",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Kbju43zYBnSdcSFM",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ JSON.parse($json.candidates[0].content.parts[0].text).subject }}",
+        "message": "={{ JSON.parse($json.candidates[0].content.parts[0].text).email_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        144
+      ],
+      "id": "7cfd33cf-40af-4c75-9641-a401d9775a3e",
+      "name": "Create a draft1",
+      "webhookId": "383a7b3c-46a7-4014-9e70-676933592460",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZHXUah8nQQZduHA",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Create a draft1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "271797ff-3866-46e2-a3ac-dc90ec77e1ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d1f572ff3a1aaec16ac6fddb7e94eb4bb6e6b2deefe679df390452acd6d19671"
+  },
+  "nodeGroups": [],
+  "id": "B0CcRpYxJbuUDzwF",
+  "tags": []
+}
